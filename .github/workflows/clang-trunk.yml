@@ -81,7 +81,7 @@ jobs:
             exit 1
           fi
 
-          sudo apt-get install -y --no-install-recommends "$package=$version"
+          sudo apt-get install -y --no-install-recommends "$package=$version" "clang-tools-${package#clang-}=$version"
           clang="/usr/bin/$package"
           clangxx="/usr/bin/clang++-${package#clang-}"
           "$clangxx" --version
@@ -115,14 +115,14 @@ jobs:
           conan install . -b missing \
             -s compiler=clang -s "compiler.version=$CLANG_MAJOR" \
             -s compiler.cppstd=26 -s compiler.libcxx=libstdc++11 \
-            -o '&:cxx_modules=False' -c user.mp-units.build:all=True \
+            -o '&:cxx_modules=True' -c user.mp-units.build:all=True \
             -c 'tools.cmake.cmaketoolchain:generator=Ninja Multi-Config'
 
       - name: Build the example and static unit tests
         id: build
         shell: bash
         run: |
-          cmake --preset conan-default -DMP_UNITS_BUILD_INSTALL=OFF
+          cmake --preset conan-default -DMP_UNITS_BUILD_INSTALL=OFF -DCMAKE_CXX_COMPILER_CLANG_SCAN_DEPS="/usr/bin/clang-scan-deps-$CLANG_MAJOR"
           cmake --build --preset conan-release --target hello_units unit_tests_static
 
   report:
