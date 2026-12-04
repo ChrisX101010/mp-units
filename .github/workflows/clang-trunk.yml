@@ -127,7 +127,7 @@ jobs:
 
   report:
     needs: build
-    if: ${{ false }}
+    if: failure() && needs.build.outputs.build_failed == 'true'
     runs-on: ubuntu-24.04
     permissions:
       contents: read
